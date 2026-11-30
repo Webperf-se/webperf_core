@@ -11,4 +11,4 @@ OpenCV-Python==5.1.0.95
 Numpy==2.5.5
 cryptography==50.0.2
 pylint==4.1.4
-packaging==26.3
+packaging==26.4

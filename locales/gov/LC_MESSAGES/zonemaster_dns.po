@@ -1,5 +1,5 @@
 # gov translation for the DNS (Zonemaster) test.
-# Copyright (C) 2026 WebPerf
+# Copyright (C) 2026 Webperf
 # FIRST AUTHOR <team@webperf.se>, 2026.
 #
 msgid ""
@@ -7,7 +7,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "POT-Creation-Date: 2026-07-21 12:00+0000\n"
 "PO-Revision-Date: 2026-07-21 12:00+0000\n"
-"Last-Translator: WebPerf <team@webperf.se>\n"
+"Last-Translator: Webperf <team@webperf.se>\n"
 "Language-Team: gov <team@webperf.se>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"

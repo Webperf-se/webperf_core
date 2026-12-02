@@ -6,7 +6,7 @@ import re
 
 def main(argv):
     """
-    WebPerf Core - Validate Sitespeed:s browsertime.har file
+    Webperf Core - Validate Sitespeed:s browsertime.har file
 
     Usage:
     verify_browsertime_har.py -h

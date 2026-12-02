@@ -1,5 +1,5 @@
 # Swedish
-# Copyright (C) 2025 WebPerf
+# Copyright (C) 2025 Webperf
 # FIRST AUTHOR <mattias@webperf.se>, 2025.
 #
 msgid ""

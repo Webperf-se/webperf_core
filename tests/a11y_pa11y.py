@@ -164,7 +164,7 @@ def get_axe_rule_texts(language):
     Loads the rule texts axe-core ships for a language.
 
     Parameters:
-    language (str): webperf_core language code.
+    language (str): Webperf_core language code.
 
     Returns:
     dict: Rule id -> {'help': ..., 'description': ...}, empty when
@@ -191,7 +191,7 @@ def get_message(error, language):
 
     Parameters:
     error (dict): One pa11y result.
-    language (str): webperf_core language code.
+    language (str): Webperf_core language code.
 
     Returns:
     str: The message.

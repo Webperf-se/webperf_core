@@ -4,7 +4,7 @@ It tries to do this by giving you a weighted list of improvment you can (and pro
 
 # Features
 
-* Run same test(s) used by [WebPerf.se](https://webperf.se/) without [WebPerf Premium](https://webperf.se/erbjudande/)
+* Run same test(s) used by [Webperf.se](https://webperf.se/) without paying for a [Webperf Cloud subscription](https://webperf.cloud/plans/)
 * Verify that you have done the basics for your website in:
   * Security
   * User Integrity
@@ -18,7 +18,7 @@ It tries to do this by giving you a weighted list of improvment you can (and pro
   * Email Standards
   * Software being used
 * Validate new release before going into production
-* Test other/more pages then [WebPerf.se](https://webperf.se/) do
+* Test other/more pages then [Webperf.se](https://webperf.se/) do
 
 
 # Getting Started

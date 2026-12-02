@@ -444,7 +444,7 @@ def set_file(file_path, content, use_text_instead_of_content):
 
 def main(argv):
     """
-    WebPerf Core - Regression Test
+    Webperf Core - Regression Test
 
     Usage:
     verify_result.py -h

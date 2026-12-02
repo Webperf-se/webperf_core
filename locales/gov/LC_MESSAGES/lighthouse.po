@@ -1,4 +1,4 @@
-# Copyright (C) 2025 WebPerf
+# Copyright (C) 2025 Webperf
 # FIRST AUTHOR <your-email-here@webperf.se>, 2025.
 #
 msgid ""

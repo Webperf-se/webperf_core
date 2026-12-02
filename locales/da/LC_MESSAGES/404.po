@@ -1,4 +1,4 @@
-# Copyright (C) 2025 WebPerf
+# Copyright (C) 2025 Webperf
 # Marcus J Österberg <m@webperf.se>, 2025.
 #
 msgid ""

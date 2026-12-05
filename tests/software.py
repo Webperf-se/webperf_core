@@ -921,16 +921,26 @@ def enrich_versions(collection, item):
 def enrich_data_from_javascript(item, rules):
     if get_config('tests.software.stealth.use'):
         return
+    # Matches found in license files are collected separately and added after
+    # the loop, so the list being iterated is never extended while in use.
+    license_matches = []
     for match in item['matches']:
         if match['category'] != 'js':
-            return
+            break
         if 'license-txt' in match:
-            content = get_http_content(
-                match['license-txt'].lower(), allow_redirects=True)
-            lookup_response_content(
-                match['license-txt'].lower(), match['mime-type'], content, rules)
+            license_url = match['license-txt'].lower()
+            content = get_http_content(license_url, allow_redirects=True)
+            if content:
+                # lookup_response_content() expects an item with a url and a
+                # matches list, not the bare license url.
+                license_item = {'url': license_url, 'matches': []}
+                mime_type = match['mime-type'] if 'mime-type' in match else None
+                lookup_response_content(
+                    license_item, mime_type, content, rules)
+                license_matches.extend(license_item['matches'])
         if match['version'] is None:
-            return
+            break
+    item['matches'].extend(license_matches)
 
 def enrich_data_from_images(tmp_list, item, result_folder_name):
     if get_config('tests.software.stealth.use'):

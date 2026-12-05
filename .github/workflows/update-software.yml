@@ -4,7 +4,8 @@ on:
   schedule:
   #  https://docs.github.com/en/actions/using-workflows/workflow-syntax-for-github-actions#onschedule
   #  * is a special character in YAML so you have to quote this string
-    - cron: '30 8 14,28 * *'
+    # Weekly, Monday 08:30 UTC. Runs update the same open PR branch.
+    - cron: '30 8 * * 1'
 permissions:
   contents: read
 

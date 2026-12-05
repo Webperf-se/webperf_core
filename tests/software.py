@@ -961,9 +961,9 @@ def enrich_data_from_images(tmp_list, item, result_folder_name):
 
             tech_name = ''
             tech_version = ''
-            for _, match in enumerate(matches, start=1):
-                tech_name = match.group('name')
-                tech_version = match.group('version')
+            for _, found in enumerate(matches, start=1):
+                tech_name = found.group('name')
+                tech_version = found.group('version')
 
                 if tech_name is not None and tech_version is None:
                     tech_name = tech_name.lower().strip().replace(' ', '-')
@@ -1034,10 +1034,10 @@ def enrich_data_from_images(tmp_list, item, result_folder_name):
                         r"(?P<version>[0-9.]+){0,1}[ (]{0,2}(?P<osname>[a-zA-Z]+){0,1})[)]{0,1}")
                     matches = re.finditer(
                         regex, tag_data, re.MULTILINE)
-                    for _, match in enumerate(matches, start=1):
-                        tech_name = match.group('name')
-                        tech_version = match.group('version')
-                        os_name = match.group('osname')
+                    for _, found in enumerate(matches, start=1):
+                        tech_name = found.group('name')
+                        tech_version = found.group('version')
+                        os_name = found.group('osname')
                         if tech_name is not None and tech_version is None:
                             tech_name = tech_name.lower().strip().replace(' ', '-')
                             tmp_list.append(get_default_info(
@@ -1093,10 +1093,10 @@ def enrich_data_from_images(tmp_list, item, result_folder_name):
                         r"(?P<version>[0-9.]+){0,1}[ (]{0,2}(?P<osname>[a-zA-Z]+){0,1})[)]{0,1}")
                     matches = re.finditer(
                         regex, tag_data, re.MULTILINE)
-                    for _, match in enumerate(matches, start=1):
-                        tech_name = match.group('name')
-                        tech_version = match.group('version')
-                        os_name = match.group('osname')
+                    for _, found in enumerate(matches, start=1):
+                        tech_name = found.group('name')
+                        tech_version = found.group('version')
+                        os_name = found.group('osname')
                         if tech_name is not None and tech_version is None:
                             tech_name = tech_name.lower().strip().replace(' ', '-')
                             device_name = tech_name

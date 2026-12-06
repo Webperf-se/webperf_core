@@ -741,15 +741,17 @@ def dns_lookup(key, datatype):
         return dns_response_to_list(response)
 
     try:
-        query = None
-        # Create a query for the 'www.example.com' domain
-        if use_dnssec:
-            query = dns.message.make_query(key, datatype, want_dnssec=True)
-        else:
-            query = dns.message.make_query(key, datatype, want_dnssec=False)
+        # EDNS with a 1232 byte buffer (DNS Flag Day 2020) so ordinary answers
+        # fit in one UDP packet. Larger answers, e.g. domains with many TXT
+        # records, come back truncated and are retried over TCP. Plain UDP
+        # without EDNS gave an empty answer for those, which made test 24
+        # report a missing SPF record for domains that have one.
+        query = dns.message.make_query(
+            key, datatype, want_dnssec=use_dnssec, use_edns=0, payload=1232)
 
         # Send the query and get the response
-        response = dns.query.udp(query, get_config('general.dns.address'))
+        response, _ = dns.query.udp_with_fallback(
+            query, get_config('general.dns.address'))
 
         if response.rcode() != 0:
             # HANDLE QUERY FAILED (SERVER ERROR OR NO DNSKEY RECORD)

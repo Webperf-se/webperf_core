@@ -150,7 +150,7 @@ def add_site(input_url, _, input_skip, input_take):
     list: The list of sites read from the specified category on https://webperf.se.
     """
     print((
-        "WARNING: webperf engine is a read only method for testing all"
+        "WARNING: Webperf engine is a read only method for testing all"
         " pages in a category from webperf.se, NO changes will be made"))
 
     sites = read_sites(input_url, input_skip, input_take)
@@ -181,7 +181,7 @@ def delete_site(input_url, _, input_skip, input_take):
     list: The list of sites read from the specified category on https://webperf.se.
     """
     print((
-        "WARNING: webperf engine is a read only method for testing all"
+        "WARNING: Webperf engine is a read only method for testing all"
         " pages in a category from webperf.se, NO changes will be made"))
 
     sites = read_sites(input_url, input_skip, input_take)

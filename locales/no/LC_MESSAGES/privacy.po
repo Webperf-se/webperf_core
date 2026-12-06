@@ -1,5 +1,5 @@
 # Norwegian.
-# Copyright (C) 2026 WebPerf
+# Copyright (C) 2026 Webperf
 # FIRST AUTHOR <m@webperf.se>, 2026.
 #
 msgid ""

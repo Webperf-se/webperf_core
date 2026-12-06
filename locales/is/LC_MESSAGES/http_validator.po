@@ -1,5 +1,5 @@
 # Icelandic
-# Copyright (C) 2020 WebPerf
+# Copyright (C) 2020 Webperf
 # FIRST AUTHOR <mattias@webperf.se>, 2020.
 #
 msgid ""

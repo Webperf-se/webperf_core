@@ -1,7 +1,7 @@
 # Why settings.json and what does it do?
 
 With your own `settings.json` file you are able to use the same settings
-every time you run webperf core, unlike using `--settings` that only affect current run.
+every time you run Webperf Core, unlike using `--settings` that only affect current run.
 
 # Why copy and rename defaults/config.py?
 

@@ -189,6 +189,26 @@ it impossible to collect resource content.
 This variable tells sitespeed based test(s) to use docker image version instead of NPM version.
 Please read more about this on [SiteSpeed test section](tests/sitespeed.md).
 
+### tests.sitespeed.connectivity.engine `(Default = "")`
+
+The engine sitespeed uses to shape the network, for example `throttle`.
+Empty means sitespeed decides. In Docker it then uses `external`, which does
+not shape the network at all, so the mobile and desktop profiles below are only
+labels and the test runs at the speed of the host network.
+With `throttle` and `tests.sitespeed.docker.use = true` the container is started
+with `--cap-add=NET_ADMIN`, which the engine needs.
+
+### tests.sitespeed.connectivity.mobile `(Default = "3gfast")`
+
+The connectivity profile for the mobile run. Either a sitespeed profile name
+(for example `3gfast`, `4g` or `lte`) or `custom:<down>/<up>/<rtt>`, where down
+and up are kbit/s and rtt is ms, for example `custom:9000/9000/85`.
+
+### tests.sitespeed.connectivity.desktop `(Default = "native")`
+
+The connectivity profile for the desktop run, in the same format as
+`tests.sitespeed.connectivity.mobile`. `native` means no shaping.
+
 ### tests.sitespeed.iterations `(Default = 2)`
 
 This variable tells sitespeed based test(s) how many iterations it should do against the url to get the best measurement.

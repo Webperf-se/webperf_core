@@ -20,6 +20,62 @@ LINEAR_SCORED_METRICS = (
 )
 
 
+def uses_throttle_engine():
+    """
+    Returns True when sitespeed is told to shape traffic with the throttle engine.
+
+    In Docker the throttle engine changes the container's network with tc,
+    which needs the NET_ADMIN capability.
+    """
+    engine = get_config('tests.sitespeed.connectivity.engine')
+    return isinstance(engine, str) and engine.strip().lower() == 'throttle'
+
+
+def get_connectivity_args(mode):
+    """
+    Returns the connectivity arguments for 'mobile' or 'desktop'.
+
+    The profile comes from tests.sitespeed.connectivity.<mode>. It is either a
+    sitespeed profile name (for example '4g', 'cable' or 'native') or
+    'custom:<down kbit/s>/<up kbit/s>/<rtt ms>', for example
+    'custom:20000/5000/20'.
+
+    The profile is only applied when an engine shapes the traffic. In Docker
+    sitespeed keeps the 'external' engine unless
+    tests.sitespeed.connectivity.engine is set, so the profile is then only a
+    label and the test runs at the speed of the host network.
+
+    Returns:
+        str: Arguments ending with a space, ready to put in a sitespeed command.
+    """
+    defaults = {'mobile': '3gfast', 'desktop': 'native'}
+    profile = get_config(f'tests.sitespeed.connectivity.{mode}')
+    if not isinstance(profile, str) or profile.strip() == '':
+        profile = defaults[mode]
+    profile = profile.strip()
+
+    args = ''
+    if profile.lower().startswith('custom:'):
+        values = profile[len('custom:'):].split('/')
+        if len(values) != 3 or not all(value.strip().isdigit() for value in values):
+            raise ValueError(
+                f'tests.sitespeed.connectivity.{mode} must look like '
+                f'custom:<down>/<up>/<rtt>, got {profile}')
+        down, up, rtt = (value.strip() for value in values)
+        args += (
+            '--connectivity.profile custom '
+            f'--connectivity.down {down} '
+            f'--connectivity.up {up} '
+            f'--connectivity.rtt {rtt} ')
+    else:
+        args += f'--connectivity.profile {profile} '
+
+    engine = get_config('tests.sitespeed.connectivity.engine')
+    if isinstance(engine, str) and engine.strip() != '':
+        args += f'--connectivity.engine {engine.strip()} '
+    return args
+
+
 def get_result(arg):
     """
     Executes a Sitespeed command and returns the result.
@@ -41,7 +97,8 @@ def get_result(arg):
         data_dir = base_directory.resolve()
 
         sitespeedio_version = get_dependency_version('sitespeed.io')
-        command = (f"docker run --rm -v {data_dir}:/sitespeed.io "
+        cap_add = '--cap-add=NET_ADMIN ' if uses_throttle_engine() else ''
+        command = (f"docker run --rm {cap_add}-v {data_dir}:/sitespeed.io "
                    f"sitespeedio/sitespeed.io:{sitespeedio_version} {arg}")
 
         with subprocess.Popen(command.split(), stdout=subprocess.PIPE) as process:
@@ -221,7 +278,7 @@ def validate_on_mobile_using_validator(url, validator_config):
         f'-b {get_chromium_browser()} '
         '--mobile true '
         '--chrome.CPUThrottlingRate 3 '
-        '--connectivity.profile 3gfast '
+        f"{get_connectivity_args('mobile')}"
         '--visualMetrics true '
         '--plugins.remove screenshot '
         '--speedIndex true '
@@ -296,7 +353,7 @@ def validate_on_desktop_using_validator(url, validator_config):
     arg = (
         '--shm-size=1g '
         f'-b {get_chromium_browser()} '
-        '--connectivity.profile native '
+        f"{get_connectivity_args('desktop')}"
         '--visualMetrics true '
         '--plugins.remove screenshot '
         '--speedIndex true '
@@ -330,7 +387,7 @@ def validate_on_desktop(url):
     arg = (
         '--shm-size=1g '
         f'-b {get_chromium_browser()} '
-        '--connectivity.profile native '
+        f"{get_connectivity_args('desktop')}"
         '--visualMetrics true '
         '--plugins.remove screenshot '
         '--speedIndex true '
@@ -362,7 +419,7 @@ def validate_on_mobile(url):
         '--shm-size=1g '
         f'-b {get_chromium_browser()} '
         '--mobile true '
-        '--connectivity.profile 3gfast '
+        f"{get_connectivity_args('mobile')}"
         '--visualMetrics true '
         '--plugins.remove screenshot '
         '--speedIndex true '

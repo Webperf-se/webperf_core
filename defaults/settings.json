@@ -47,7 +47,12 @@
             "timeout": 30,
             "mobile": false,
             "iterations": 2,
-            "xvfb": false
+            "xvfb": false,
+            "connectivity": {
+                "engine": "",
+                "mobile": "3gfast",
+                "desktop": "native"
+            }
         },
         "software": {
             "advisory": {

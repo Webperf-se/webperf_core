@@ -1,5 +1,5 @@
 # GOV English.
-# Copyright (C) 2023 WebPerf
+# Copyright (C) 2023 Webperf
 # FIRST AUTHOR <mattias@webperf.se>, 2023.
 #
 msgid ""

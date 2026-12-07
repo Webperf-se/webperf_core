@@ -486,7 +486,7 @@ class CommandLineOptions: # pylint: disable=too-many-instance-attributes,missing
 
 def main(argv):
     """
-    WebPerf Core
+    Webperf Core
 
     Usage:
     default.py -u https://webperf.se

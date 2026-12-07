@@ -89,6 +89,15 @@ config_mapping = {
         "sitespeedxvfb",
         "tests.sitespeed.xvfb"): "bool|tests.sitespeed.xvfb",
     (
+        "sitespeedconnectivityengine",
+        "tests.sitespeed.connectivity.engine"): "string|tests.sitespeed.connectivity.engine",
+    (
+        "sitespeedconnectivitymobile",
+        "tests.sitespeed.connectivity.mobile"): "string|tests.sitespeed.connectivity.mobile",
+    (
+        "sitespeedconnectivitydesktop",
+        "tests.sitespeed.connectivity.desktop"): "string|tests.sitespeed.connectivity.desktop",
+    (
         "sitespeedcustomcache",
         "general.cache.folder",
         "tests.sitespeed.cache.folder"): "string|general.cache.folder",

@@ -33,7 +33,7 @@ on:
         default: 'true'
         type: string
 env:
-  TEST_TAG: webperfse/webperf-core:test
+  TEST_TAG: Webperfse/webperf-core:test
 permissions:
   contents: read
 

@@ -921,16 +921,26 @@ def enrich_versions(collection, item):
 def enrich_data_from_javascript(item, rules):
     if get_config('tests.software.stealth.use'):
         return
+    # Matches found in license files are collected separately and added after
+    # the loop, so the list being iterated is never extended while in use.
+    license_matches = []
     for match in item['matches']:
         if match['category'] != 'js':
-            return
+            break
         if 'license-txt' in match:
-            content = get_http_content(
-                match['license-txt'].lower(), allow_redirects=True)
-            lookup_response_content(
-                match['license-txt'].lower(), match['mime-type'], content, rules)
+            license_url = match['license-txt'].lower()
+            content = get_http_content(license_url, allow_redirects=True)
+            if content:
+                # lookup_response_content() expects an item with a url and a
+                # matches list, not the bare license url.
+                license_item = {'url': license_url, 'matches': []}
+                mime_type = match['mime-type'] if 'mime-type' in match else None
+                lookup_response_content(
+                    license_item, mime_type, content, rules)
+                license_matches.extend(license_item['matches'])
         if match['version'] is None:
-            return
+            break
+    item['matches'].extend(license_matches)
 
 def enrich_data_from_images(tmp_list, item, result_folder_name):
     if get_config('tests.software.stealth.use'):
@@ -951,9 +961,9 @@ def enrich_data_from_images(tmp_list, item, result_folder_name):
 
             tech_name = ''
             tech_version = ''
-            for _, match in enumerate(matches, start=1):
-                tech_name = match.group('name')
-                tech_version = match.group('version')
+            for _, found in enumerate(matches, start=1):
+                tech_name = found.group('name')
+                tech_version = found.group('version')
 
                 if tech_name is not None and tech_version is None:
                     tech_name = tech_name.lower().strip().replace(' ', '-')
@@ -1024,10 +1034,10 @@ def enrich_data_from_images(tmp_list, item, result_folder_name):
                         r"(?P<version>[0-9.]+){0,1}[ (]{0,2}(?P<osname>[a-zA-Z]+){0,1})[)]{0,1}")
                     matches = re.finditer(
                         regex, tag_data, re.MULTILINE)
-                    for _, match in enumerate(matches, start=1):
-                        tech_name = match.group('name')
-                        tech_version = match.group('version')
-                        os_name = match.group('osname')
+                    for _, found in enumerate(matches, start=1):
+                        tech_name = found.group('name')
+                        tech_version = found.group('version')
+                        os_name = found.group('osname')
                         if tech_name is not None and tech_version is None:
                             tech_name = tech_name.lower().strip().replace(' ', '-')
                             tmp_list.append(get_default_info(
@@ -1083,10 +1093,10 @@ def enrich_data_from_images(tmp_list, item, result_folder_name):
                         r"(?P<version>[0-9.]+){0,1}[ (]{0,2}(?P<osname>[a-zA-Z]+){0,1})[)]{0,1}")
                     matches = re.finditer(
                         regex, tag_data, re.MULTILINE)
-                    for _, match in enumerate(matches, start=1):
-                        tech_name = match.group('name')
-                        tech_version = match.group('version')
-                        os_name = match.group('osname')
+                    for _, found in enumerate(matches, start=1):
+                        tech_name = found.group('name')
+                        tech_version = found.group('version')
+                        os_name = found.group('osname')
                         if tech_name is not None and tech_version is None:
                             tech_name = tech_name.lower().strip().replace(' ', '-')
                             device_name = tech_name

@@ -1,7 +1,7 @@
 # Why settings.json and what does it do?
 
 With your own `settings.json` file you are able to use the same settings
-every time you run webperf core, unlike using `--settings` that only affect current run.
+every time you run Webperf Core, unlike using `--settings` that only affect current run.
 
 # Why copy and rename defaults/config.py?
 
@@ -188,6 +188,38 @@ it impossible to collect resource content.
 
 This variable tells sitespeed based test(s) to use docker image version instead of NPM version.
 Please read more about this on [SiteSpeed test section](tests/sitespeed.md).
+
+### tests.sitespeed.connectivity.engine `(Default = "")`
+
+The engine sitespeed uses to shape the network, for example `throttle`.
+Empty means sitespeed decides. In Docker it then uses `external`, which does
+not shape the network at all, so the mobile and desktop profiles below are only
+labels and the test runs at the speed of the host network.
+With `throttle` and `tests.sitespeed.docker.use = true` the container is started
+with `--cap-add=NET_ADMIN`, which the engine needs.
+The throttle engine needs the `ifb` kernel module. Docker Desktop on Mac does not
+have it. When throttling cannot be set up the result is thrown away instead of
+being rated at the speed of the host network.
+
+`chrome` is handled by webperf_core: `chrome-network.cjs` shapes the network
+inside Chrome with the DevTools protocol, like network throttling in Chrome
+DevTools. It needs no kernel module or extra Docker rights, so it also works on
+Mac. It shapes each request in the browser rather than the packets, which is less
+exact than `throttle` but the same on every machine. Named profiles use the same
+values as sitespeed, and `native` means no shaping.
+
+### tests.sitespeed.connectivity.mobile `(Default = "lte")`
+
+The connectivity profile for the mobile run. Either a sitespeed profile name
+(for example `3gfast`, `4g` or `lte`) or `custom:<down>/<up>/<rtt>`, where down
+and up are kbit/s and rtt is ms, for example `custom:9000/9000/85`.
+`lte` is 12 Mbit/s with 35 ms round trip. Slower profiles such as `3gfast`
+(1.6 Mbit/s) give most pages the lowest mobile rating with the current limits.
+
+### tests.sitespeed.connectivity.desktop `(Default = "native")`
+
+The connectivity profile for the desktop run, in the same format as
+`tests.sitespeed.connectivity.mobile`. `native` means no shaping.
 
 ### tests.sitespeed.iterations `(Default = 2)`
 

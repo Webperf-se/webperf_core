@@ -1,5 +1,5 @@
 # Swedish
-# Copyright (C) 2022 WebPerf
+# Copyright (C) 2022 Webperf
 # FIRST AUTHOR <mattias@webperf.se>, 2020.
 #
 msgid ""

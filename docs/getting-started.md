@@ -45,18 +45,21 @@ List available test:
 ```shell
 Valid arguments for option -t/--test:
 -t 2    : 404 (Page not Found)
--t 6    : HTML Validation
--t 7    : CSS Validation
 -t 9    : Standard files
 -t 15   : Performance (Sitespeed.io)
 -t 18   : Accessibility (Pa11y)
--t 20   : Integrity & Security (Webbkoll)
 -t 21   : HTTP & Network
--t 22   : Energy Efficiency (Website Carbon Calculator)
--t 23   : Tracking and Privacy (Beta)
+-t 22   : Energy Efficiency
+-t 23   : Tracking and Privacy
 -t 24   : Email (Beta)
 -t 25   : Software
 -t 26   : Accessibility Statement (Alfa)
+-t 27   : CSS Lint 
+-t 28   : HTML Lint
+-t 29   : JS Lint
+-t 30   : Accessibility, Best Practice, Performance & SEO
+-t 31   : Privacy (Webbkoll)
+-t 32   : DNS (Zonemaster)
 ```
 
 Run only `Standard files` test with review against one specific url ([https://webperf.se/](https://webperf.se/)):

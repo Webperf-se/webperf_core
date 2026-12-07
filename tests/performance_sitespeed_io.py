@@ -20,7 +20,145 @@ LINEAR_SCORED_METRICS = (
 )
 
 
-def get_result(arg):
+def uses_throttle_engine():
+    """
+    Returns True when sitespeed is told to shape traffic with the throttle engine.
+
+    In Docker the throttle engine changes the container's network with tc,
+    which needs the NET_ADMIN capability.
+    """
+    return get_connectivity_engine() == 'throttle'
+
+
+# The same values as the sitespeed/browsertime profiles: down kbit/s, up kbit/s
+# and rtt ms. Used by the chrome engine, which shapes the network inside Chrome.
+CONNECTIVITY_PROFILES = {
+    '3g': (1600, 768, 150),
+    '3gfast': (1600, 768, 75),
+    '3gslow': (400, 400, 200),
+    '2g': (280, 256, 400),
+    'cable': (5000, 1000, 14),
+    'dsl': (1500, 384, 25),
+    '3gem': (400, 400, 200),
+    '4g': (9000, 9000, 85),
+    'lte': (12000, 12000, 35),
+    'edge': (240, 200, 420),
+    'dial': (49, 30, 60),
+    'fois': (20000, 5000, 2),
+}
+
+CHROME_NETWORK_SHAPED = 'WEBPERF NETWORK SHAPED:'
+
+
+def get_connectivity_engine():
+    """Returns tests.sitespeed.connectivity.engine in lower case, '' when unset."""
+    engine = get_config('tests.sitespeed.connectivity.engine')
+    return engine.strip().lower() if isinstance(engine, str) else ''
+
+
+def parse_custom_profile(mode, profile):
+    """Returns (down, up, rtt) as strings from custom:<down>/<up>/<rtt>."""
+    values = profile[len('custom:'):].split('/')
+    if len(values) != 3 or not all(value.strip().isdigit() for value in values):
+        raise ValueError(
+            f'tests.sitespeed.connectivity.{mode} must look like '
+            f'custom:<down>/<up>/<rtt>, got {profile}')
+    return tuple(value.strip() for value in values)
+
+
+def get_chrome_network_args(mode, profile):
+    """
+    Arguments that let chrome-network.cjs shape the network inside Chrome.
+    'native' means no shaping.
+    """
+    if profile.lower() == 'native':
+        return ''
+    if profile.lower().startswith('custom:'):
+        down, up, rtt = parse_custom_profile(mode, profile)
+    elif profile.lower() in CONNECTIVITY_PROFILES:
+        down, up, rtt = CONNECTIVITY_PROFILES[profile.lower()]
+    else:
+        raise ValueError(
+            f'tests.sitespeed.connectivity.{mode} has an unknown profile: {profile}')
+    return (
+        '--preScript chrome-network.cjs '
+        f'--browsertime.webperf.networkDown {down} '
+        f'--browsertime.webperf.networkUp {up} '
+        f'--browsertime.webperf.networkRtt {rtt} ')
+
+
+def get_connectivity_args(mode):
+    """
+    Returns the connectivity arguments for 'mobile' or 'desktop'.
+
+    The profile comes from tests.sitespeed.connectivity.<mode>. It is either a
+    sitespeed profile name (for example '4g', 'lte' or 'native') or
+    'custom:<down kbit/s>/<up kbit/s>/<rtt ms>', for example
+    'custom:20000/5000/20'.
+
+    Without tests.sitespeed.connectivity.engine the arguments are the same as
+    before these settings existed. Sitespeed does not know
+    --connectivity.profile (only --browsertime.connectivity.profile or -c), so
+    the profile is then only a label and the test runs at the speed of the host
+    network. With an engine the profile is passed with the names sitespeed
+    reads, and the engine shapes the traffic. The engine 'chrome' is handled
+    by webperf_core itself: chrome-network.cjs shapes the network inside
+    Chrome, which needs no kernel module and also works on Mac.
+
+    Returns:
+        str: Arguments ending with a space, ready to put in a sitespeed command.
+    """
+    defaults = {'mobile': 'lte', 'desktop': 'native'}
+    profile = get_config(f'tests.sitespeed.connectivity.{mode}')
+    if not isinstance(profile, str) or profile.strip() == '':
+        profile = defaults[mode]
+    profile = profile.strip()
+
+    engine = get_connectivity_engine()
+    if engine == '':
+        return f'--connectivity.profile {profile} '
+    if engine == 'chrome':
+        return get_chrome_network_args(mode, profile)
+
+    prefix = '--browsertime.connectivity'
+    if profile.lower().startswith('custom:'):
+        down, up, rtt = parse_custom_profile(mode, profile)
+        args = (
+            f'{prefix}.profile custom '
+            f'{prefix}.down {down} '
+            f'{prefix}.up {up} '
+            f'{prefix}.rtt {rtt} ')
+    else:
+        args = f'{prefix}.profile {profile} '
+    return args + f'{prefix}.engine {engine} '
+
+
+# Sitespeed logs this when the throttle engine cannot shape the network, for
+# example when the kernel lacks the ifb module (Docker Desktop on Mac). The test
+# then goes on unthrottled, so the result would not be comparable.
+THROTTLE_FAILED_REGEX = r"Command failed: sudo (ip|tc) "
+
+
+def throttle_failed(output, mode=None):
+    """
+    Returns True when the sitespeed output shows that throttling was asked for
+    but could not be set up.
+
+    For the chrome engine every shaped run logs CHROME_NETWORK_SHAPED, so a
+    run without that line was not shaped. Desktop with the 'native' profile
+    is not shaped on purpose.
+    """
+    engine = get_connectivity_engine()
+    if engine == 'throttle':
+        return re.search(THROTTLE_FAILED_REGEX, output) is not None
+    if engine == 'chrome' and mode is not None:
+        if get_connectivity_args(mode) == '':
+            return False
+        return CHROME_NETWORK_SHAPED not in output
+    return False
+
+
+def get_result(arg, mode=None):
     """
     Executes a Sitespeed command and returns the result.
 
@@ -30,6 +168,8 @@ def get_result(arg):
 
     Args:
         arg (str): The arguments to pass to the Sitespeed command.
+        mode (str): 'mobile' or 'desktop', used to check that the network was
+            shaped when an engine is set.
 
     Returns:
         str: The output of the Sitespeed command.
@@ -41,7 +181,8 @@ def get_result(arg):
         data_dir = base_directory.resolve()
 
         sitespeedio_version = get_dependency_version('sitespeed.io')
-        command = (f"docker run --rm -v {data_dir}:/sitespeed.io "
+        cap_add = '--cap-add=NET_ADMIN ' if uses_throttle_engine() else ''
+        command = (f"docker run --rm {cap_add}-v {data_dir}:/sitespeed.io "
                    f"sitespeedio/sitespeed.io:{sitespeedio_version} {arg}")
 
         with subprocess.Popen(command.split(), stdout=subprocess.PIPE) as process:
@@ -58,6 +199,11 @@ def get_result(arg):
                 timeout=get_config('general.request.timeout') * 10)
             result = str(output)
 
+    if throttle_failed(result, mode):
+        print('Sitespeed could not shape the network (for the throttle engine: is '
+              'the ifb kernel module available?), the result is thrown away because '
+              'it would be unthrottled.')
+        return ''
     return result
 
 
@@ -221,7 +367,7 @@ def validate_on_mobile_using_validator(url, validator_config):
         f'-b {get_chromium_browser()} '
         '--mobile true '
         '--chrome.CPUThrottlingRate 3 '
-        '--connectivity.profile 3gfast '
+        f"{get_connectivity_args('mobile')}"
         '--visualMetrics true '
         '--plugins.remove screenshot '
         '--speedIndex true '
@@ -235,7 +381,7 @@ def validate_on_mobile_using_validator(url, validator_config):
     if get_config('tests.sitespeed.xvfb'):
         arg = '--xvfb ' + arg
 
-    result_dict = get_result_dict(get_result(arg), validator_config['name'])
+    result_dict = get_result_dict(get_result(arg, 'mobile'), validator_config['name'])
     result_dict['name'] = validator_config['name']
     result_dict['use_reference'] = validator_config['use_reference']
 
@@ -296,7 +442,7 @@ def validate_on_desktop_using_validator(url, validator_config):
     arg = (
         '--shm-size=1g '
         f'-b {get_chromium_browser()} '
-        '--connectivity.profile native '
+        f"{get_connectivity_args('desktop')}"
         '--visualMetrics true '
         '--plugins.remove screenshot '
         '--speedIndex true '
@@ -310,7 +456,7 @@ def validate_on_desktop_using_validator(url, validator_config):
     if get_config('tests.sitespeed.xvfb'):
         arg = '--xvfb ' + arg
 
-    result_dict = get_result_dict(get_result(arg), validator_config['name'])
+    result_dict = get_result_dict(get_result(arg, 'desktop'), validator_config['name'])
     result_dict['name'] = validator_config['name']
     result_dict['use_reference'] = validator_config['use_reference']
 
@@ -330,7 +476,7 @@ def validate_on_desktop(url):
     arg = (
         '--shm-size=1g '
         f'-b {get_chromium_browser()} '
-        '--connectivity.profile native '
+        f"{get_connectivity_args('desktop')}"
         '--visualMetrics true '
         '--plugins.remove screenshot '
         '--speedIndex true '
@@ -343,7 +489,7 @@ def validate_on_desktop(url):
     if get_config('tests.sitespeed.xvfb'):
         arg = '--xvfb ' + arg
 
-    result_dict = get_result_dict(get_result(arg), 'desktop')
+    result_dict = get_result_dict(get_result(arg, 'desktop'), 'desktop')
 
     return result_dict
 
@@ -362,7 +508,7 @@ def validate_on_mobile(url):
         '--shm-size=1g '
         f'-b {get_chromium_browser()} '
         '--mobile true '
-        '--connectivity.profile 3gfast '
+        f"{get_connectivity_args('mobile')}"
         '--visualMetrics true '
         '--plugins.remove screenshot '
         '--speedIndex true '
@@ -375,7 +521,7 @@ def validate_on_mobile(url):
     if get_config('tests.sitespeed.xvfb'):
         arg = '--xvfb ' + arg
 
-    result_dict = get_result_dict(get_result(arg), 'mobile')
+    result_dict = get_result_dict(get_result(arg, 'mobile'), 'mobile')
 
     return result_dict
 

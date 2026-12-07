@@ -6,7 +6,7 @@ import re
 
 def main(argv):
     """
-    WebPerf Core - Validate Sitespeed:s browsertime.har file
+    Webperf Core - Validate Sitespeed:s browsertime.har file
 
     Usage:
     verify_browsertime_har.py -h
@@ -195,7 +195,7 @@ def validate_entry_response(entry_index, entry, full_validation):
             is_ok = False
         # Compare the media type only: browsers report parameters such as
         # ";charset=utf-8" differently, and they don't change the type.
-        elif entry['response']['content']['mimeType'].split(';')[0].strip().lower() not in ('text/html', 'text/css', 'image/png', 'image/webp', 'image/x-icon', 'text/javascript', 'font/woff2'):
+        elif entry['response']['content']['mimeType'].split(';')[0].strip().lower() not in ('text/html', 'text/css', 'image/png', 'image/webp', 'image/x-icon', 'image/svg+xml', 'text/javascript', 'font/woff2'):
             print(f"Error: log.entries[{entry_index}].response.content.mimeType has wrong value, actual value: {entry['response']['content']['mimeType']}")
             is_ok = False
 

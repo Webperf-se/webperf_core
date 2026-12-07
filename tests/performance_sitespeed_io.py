@@ -36,14 +36,16 @@ def get_connectivity_args(mode):
     Returns the connectivity arguments for 'mobile' or 'desktop'.
 
     The profile comes from tests.sitespeed.connectivity.<mode>. It is either a
-    sitespeed profile name (for example '4g', 'cable' or 'native') or
+    sitespeed profile name (for example '4g', 'lte' or 'native') or
     'custom:<down kbit/s>/<up kbit/s>/<rtt ms>', for example
     'custom:20000/5000/20'.
 
-    The profile is only applied when an engine shapes the traffic. In Docker
-    sitespeed keeps the 'external' engine unless
-    tests.sitespeed.connectivity.engine is set, so the profile is then only a
-    label and the test runs at the speed of the host network.
+    Without tests.sitespeed.connectivity.engine the arguments are the same as
+    before these settings existed. Sitespeed does not know
+    --connectivity.profile (only --browsertime.connectivity.profile or -c), so
+    the profile is then only a label and the test runs at the speed of the host
+    network. With an engine the profile is passed with the names sitespeed
+    reads, and the engine shapes the traffic.
 
     Returns:
         str: Arguments ending with a space, ready to put in a sitespeed command.
@@ -54,7 +56,12 @@ def get_connectivity_args(mode):
         profile = defaults[mode]
     profile = profile.strip()
 
-    args = ''
+    engine = get_config('tests.sitespeed.connectivity.engine')
+    engine = engine.strip() if isinstance(engine, str) else ''
+    if engine == '':
+        return f'--connectivity.profile {profile} '
+
+    prefix = '--browsertime.connectivity'
     if profile.lower().startswith('custom:'):
         values = profile[len('custom:'):].split('/')
         if len(values) != 3 or not all(value.strip().isdigit() for value in values):
@@ -62,18 +69,28 @@ def get_connectivity_args(mode):
                 f'tests.sitespeed.connectivity.{mode} must look like '
                 f'custom:<down>/<up>/<rtt>, got {profile}')
         down, up, rtt = (value.strip() for value in values)
-        args += (
-            '--connectivity.profile custom '
-            f'--connectivity.down {down} '
-            f'--connectivity.up {up} '
-            f'--connectivity.rtt {rtt} ')
+        args = (
+            f'{prefix}.profile custom '
+            f'{prefix}.down {down} '
+            f'{prefix}.up {up} '
+            f'{prefix}.rtt {rtt} ')
     else:
-        args += f'--connectivity.profile {profile} '
+        args = f'{prefix}.profile {profile} '
+    return args + f'{prefix}.engine {engine} '
 
-    engine = get_config('tests.sitespeed.connectivity.engine')
-    if isinstance(engine, str) and engine.strip() != '':
-        args += f'--connectivity.engine {engine.strip()} '
-    return args
+
+# Sitespeed logs this when the throttle engine cannot shape the network, for
+# example when the kernel lacks the ifb module (Docker Desktop on Mac). The test
+# then goes on unthrottled, so the result would not be comparable.
+THROTTLE_FAILED_REGEX = r"Command failed: sudo (ip|tc) "
+
+
+def throttle_failed(output):
+    """
+    Returns True when the sitespeed output shows that throttling was asked for
+    but could not be set up.
+    """
+    return uses_throttle_engine() and re.search(THROTTLE_FAILED_REGEX, output) is not None
 
 
 def get_result(arg):
@@ -115,6 +132,10 @@ def get_result(arg):
                 timeout=get_config('general.request.timeout') * 10)
             result = str(output)
 
+    if throttle_failed(result):
+        print('Sitespeed could not throttle the network (is the ifb kernel module '
+              'available?), the result is thrown away because it would be unthrottled.')
+        return ''
     return result
 
 

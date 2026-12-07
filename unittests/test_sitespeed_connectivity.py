@@ -47,7 +47,8 @@ class ConnectivityArgsTests(unittest.TestCase):
         self._set('tests.sitespeed.connectivity.mobile', '4g')
         self.assertEqual(
             sitespeed.get_connectivity_args('mobile'),
-            '--connectivity.profile 4g --connectivity.engine throttle ')
+            '--browsertime.connectivity.profile 4g '
+            '--browsertime.connectivity.engine throttle ')
         self.assertTrue(sitespeed.uses_throttle_engine())
 
     def test_custom_profile(self):
@@ -55,11 +56,14 @@ class ConnectivityArgsTests(unittest.TestCase):
         self._set('tests.sitespeed.connectivity.desktop', 'custom:20000/5000/20')
         self.assertEqual(
             sitespeed.get_connectivity_args('desktop'),
-            '--connectivity.profile custom --connectivity.down 20000 '
-            '--connectivity.up 5000 --connectivity.rtt 20 '
-            '--connectivity.engine throttle ')
+            '--browsertime.connectivity.profile custom '
+            '--browsertime.connectivity.down 20000 '
+            '--browsertime.connectivity.up 5000 '
+            '--browsertime.connectivity.rtt 20 '
+            '--browsertime.connectivity.engine throttle ')
 
     def test_bad_custom_profile_is_refused(self):
+        self._set('tests.sitespeed.connectivity.engine', 'throttle')
         self._set('tests.sitespeed.connectivity.desktop', 'custom:fast')
         with self.assertRaises(ValueError):
             sitespeed.get_connectivity_args('desktop')
@@ -81,6 +85,28 @@ class ConnectivityArgsTests(unittest.TestCase):
             sitespeed.get_result('https://example.com')
             command = popen.call_args[0][0]
         self.assertNotIn('--cap-add=NET_ADMIN', command)
+
+    def test_profile_without_engine_is_unchanged(self):
+        self._set('tests.sitespeed.connectivity.engine', '')
+        self._set('tests.sitespeed.connectivity.mobile', 'lte')
+        self.assertEqual(sitespeed.get_connectivity_args('mobile'),
+                         '--connectivity.profile lte ')
+
+    def test_failed_throttle_throws_the_result_away(self):
+        output = ('INFO: [browsertime.connectivity] Setting connectivity profile 3g\n'
+                  'ERROR: Command failed: sudo ip link add ifb0 type ifb\n'
+                  'INFO: https://example.com 10 requests, TTFB: 100ms')
+        self._set('tests.sitespeed.docker.use', 'true')
+        self._set('tests.sitespeed.connectivity.engine', 'throttle')
+        with mock.patch.object(sitespeed, 'get_dependency_version', return_value='43.0.0'), \
+                mock.patch.object(sitespeed.subprocess, 'Popen') as popen:
+            popen.return_value.__enter__.return_value.communicate.return_value = (
+                output.encode(), b'')
+            self.assertEqual(sitespeed.get_result('https://example.com'), '')
+
+        # Without throttle the same text is not a reason to throw anything away
+        self._set('tests.sitespeed.connectivity.engine', '')
+        self.assertFalse(sitespeed.throttle_failed(output))
 
 
 if __name__ == '__main__':

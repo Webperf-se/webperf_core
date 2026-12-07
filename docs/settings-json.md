@@ -197,6 +197,9 @@ not shape the network at all, so the mobile and desktop profiles below are only
 labels and the test runs at the speed of the host network.
 With `throttle` and `tests.sitespeed.docker.use = true` the container is started
 with `--cap-add=NET_ADMIN`, which the engine needs.
+The throttle engine needs the `ifb` kernel module. Docker Desktop on Mac does not
+have it. When throttling cannot be set up the result is thrown away instead of
+being rated at the speed of the host network.
 
 ### tests.sitespeed.connectivity.mobile `(Default = "3gfast")`
 

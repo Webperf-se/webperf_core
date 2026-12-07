@@ -201,6 +201,13 @@ The throttle engine needs the `ifb` kernel module. Docker Desktop on Mac does no
 have it. When throttling cannot be set up the result is thrown away instead of
 being rated at the speed of the host network.
 
+`chrome` is handled by webperf_core: `chrome-network.cjs` shapes the network
+inside Chrome with the DevTools protocol, like network throttling in Chrome
+DevTools. It needs no kernel module or extra Docker rights, so it also works on
+Mac. It shapes each request in the browser rather than the packets, which is less
+exact than `throttle` but the same on every machine. Named profiles use the same
+values as sitespeed, and `native` means no shaping.
+
 ### tests.sitespeed.connectivity.mobile `(Default = "3gfast")`
 
 The connectivity profile for the mobile run. Either a sitespeed profile name

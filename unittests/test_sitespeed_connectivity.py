@@ -109,5 +109,43 @@ class ConnectivityArgsTests(unittest.TestCase):
         self.assertFalse(sitespeed.throttle_failed(output))
 
 
+    def test_chrome_engine_uses_prescript_with_profile_values(self):
+        self._set('tests.sitespeed.connectivity.engine', 'chrome')
+        self._set('tests.sitespeed.connectivity.mobile', 'lte')
+        self._set('tests.sitespeed.connectivity.desktop', 'custom:20000/5000/20')
+        self.assertEqual(
+            sitespeed.get_connectivity_args('mobile'),
+            '--preScript chrome-network.cjs '
+            '--browsertime.webperf.networkDown 12000 '
+            '--browsertime.webperf.networkUp 12000 '
+            '--browsertime.webperf.networkRtt 35 ')
+        self.assertEqual(
+            sitespeed.get_connectivity_args('desktop'),
+            '--preScript chrome-network.cjs '
+            '--browsertime.webperf.networkDown 20000 '
+            '--browsertime.webperf.networkUp 5000 '
+            '--browsertime.webperf.networkRtt 20 ')
+        self.assertFalse(sitespeed.uses_throttle_engine())
+
+    def test_chrome_engine_native_is_not_shaped(self):
+        self._set('tests.sitespeed.connectivity.engine', 'chrome')
+        self._set('tests.sitespeed.connectivity.desktop', 'native')
+        self.assertEqual(sitespeed.get_connectivity_args('desktop'), '')
+        self.assertFalse(sitespeed.throttle_failed('no marker', 'desktop'))
+
+    def test_chrome_engine_unknown_profile_is_refused(self):
+        self._set('tests.sitespeed.connectivity.engine', 'chrome')
+        self._set('tests.sitespeed.connectivity.mobile', '5g')
+        with self.assertRaises(ValueError):
+            sitespeed.get_connectivity_args('mobile')
+
+    def test_chrome_engine_needs_the_shaped_line(self):
+        self._set('tests.sitespeed.connectivity.engine', 'chrome')
+        self._set('tests.sitespeed.connectivity.mobile', 'lte')
+        self.assertTrue(sitespeed.throttle_failed('INFO: https://x TTFB: 1ms', 'mobile'))
+        self.assertFalse(sitespeed.throttle_failed(
+            'INFO: WEBPERF NETWORK SHAPED: 12000/12000/35\nINFO: https://x', 'mobile'))
+
+
 if __name__ == '__main__':
     unittest.main()

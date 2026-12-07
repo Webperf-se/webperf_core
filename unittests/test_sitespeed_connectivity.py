@@ -37,7 +37,7 @@ class ConnectivityArgsTests(unittest.TestCase):
         self._set('tests.sitespeed.connectivity.mobile', '')
         self._set('tests.sitespeed.connectivity.desktop', '')
         self.assertEqual(sitespeed.get_connectivity_args('mobile'),
-                         '--connectivity.profile 3gfast ')
+                         '--connectivity.profile lte ')
         self.assertEqual(sitespeed.get_connectivity_args('desktop'),
                          '--connectivity.profile native ')
         self.assertFalse(sitespeed.uses_throttle_engine())

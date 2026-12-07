@@ -208,11 +208,13 @@ Mac. It shapes each request in the browser rather than the packets, which is les
 exact than `throttle` but the same on every machine. Named profiles use the same
 values as sitespeed, and `native` means no shaping.
 
-### tests.sitespeed.connectivity.mobile `(Default = "3gfast")`
+### tests.sitespeed.connectivity.mobile `(Default = "lte")`
 
 The connectivity profile for the mobile run. Either a sitespeed profile name
 (for example `3gfast`, `4g` or `lte`) or `custom:<down>/<up>/<rtt>`, where down
 and up are kbit/s and rtt is ms, for example `custom:9000/9000/85`.
+`lte` is 12 Mbit/s with 35 ms round trip. Slower profiles such as `3gfast`
+(1.6 Mbit/s) give most pages the lowest mobile rating with the current limits.
 
 ### tests.sitespeed.connectivity.desktop `(Default = "native")`
 

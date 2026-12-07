@@ -108,7 +108,7 @@ def get_connectivity_args(mode):
     Returns:
         str: Arguments ending with a space, ready to put in a sitespeed command.
     """
-    defaults = {'mobile': '3gfast', 'desktop': 'native'}
+    defaults = {'mobile': 'lte', 'desktop': 'native'}
     profile = get_config(f'tests.sitespeed.connectivity.{mode}')
     if not isinstance(profile, str) or profile.strip() == '':
         profile = defaults[mode]

@@ -71,7 +71,7 @@ msgid "no-unsupported-locale-use (resolved)"
 msgstr "Page not found, page language supported by the test (resolved)"
 
 msgid "no-valid-not-found-text-in-body (unresolved)"
-msgstr "Page not found, no text tells visitors the page doesn't exist ({0})"
+msgstr "Page not found, no text in the page's language tells visitors the page doesn't exist ({0})"
 
 msgid "no-valid-not-found-text-in-body (resolved)"
 msgstr "Page not found, text tells visitors the page doesn't exist (resolved)"

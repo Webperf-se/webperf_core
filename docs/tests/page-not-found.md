@@ -31,10 +31,11 @@ The phrases are chosen from the `lang` attribute of the `html` element, for exam
 There are phrase lists for Danish, English, Finnish, French, German, Icelandic, Italian, Norwegian (`nb` and `nn` use the same list), Spanish and Swedish.
 You find them in the [locale folder of plugin-pagenotfound](https://github.com/Webperf-se/plugin-pagenotfound/tree/main/locale).
 
+- **The message has to be in the page's language.** A page marked as Swedish that says "Oops! That page can't be found." fails the rule: a visitor who reads Swedish gets the message in another language, and a screen reader reads it with Swedish pronunciation. The issue says which language the message was found in, for example "Not found text found in English, but the page's language is Swedish". Fix it by translating the message, or by correcting `lang` if the page really is in English.
 - A page without a `lang` attribute is checked against the phrases of every language.
 - A page in a language without a phrase list is also checked against the phrases of every language, and gets the warning `no-unsupported-locale-use`.
 
-Matching ignores case and finds a phrase anywhere in the text, also inside a longer word.
+Matching ignores case. A phrase must start a word but may be followed by more letters, so `trasig länk` matches "trasiga länkar", but `rebuilt` does not match "prebuilt". The lists leave out single common words, such as "sorry" or "saknas", since they also show up on ordinary pages.
 
 ## How are rating being calculated?
 
@@ -47,7 +48,7 @@ Every rule that fails is an issue with a severity:
 | `invalid-text-found` | The body text is at least 150 characters | warning |
 | `no-valid-title-found` | The HTML has a `title` element with text | warning |
 | `no-valid-h1-found` | The HTML has a `h1` element with text | warning |
-| `no-valid-not-found-text-in-body` | A page not found phrase is found | warning |
+| `no-valid-not-found-text-in-body` | A page not found phrase in the page's language is found | warning |
 | `no-unsupported-locale-use` | There is a phrase list for the language of the page | warning |
 | `no-network` | The response is HTML | warning |
 | `has-unexpected-404-response` | Other requested pages do not return 404 | warning |

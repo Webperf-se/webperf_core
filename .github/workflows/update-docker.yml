@@ -44,6 +44,5 @@ jobs:
           Following files may be touched:
             - Dockerfile
         assignees: 7h3Rabbit
-        reviewers: 7h3Rabbit
         add-paths: |
           Dockerfile

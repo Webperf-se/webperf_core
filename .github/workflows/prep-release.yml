@@ -38,6 +38,17 @@ jobs:
       - name: Generate new release version
         id: newversion
         run: python default.py --prepare-release "${{ steps.changes.outputs.last-tag }}"
+      - name: Decode change log
+        # The changes action escapes newlines as %0A (and %0D, %25), which
+        # breaks the markdown list in the PR body, so decode it first.
+        env:
+          RAW_LOG: ${{ steps.changes.outputs.log }}
+        run: |
+          {
+            echo "CHANGE_LOG<<EOF_CHANGE_LOG"
+            python3 -c "import os,urllib.parse as u; print(u.unquote(os.environ['RAW_LOG']))"
+            echo "EOF_CHANGE_LOG"
+          } >> "$GITHUB_ENV"
       - name: Create pull request
         uses: peter-evans/create-pull-request@v8
         with:
@@ -48,7 +59,8 @@ jobs:
             Approving this PR triggers creation of a new release.
             
             Changes since ${{ steps.changes.outputs.last-tag }}:
-            ${{ steps.changes.outputs.log }}
+
+            ${{ env.CHANGE_LOG }}
           assignees: cockroacher,marcusosterberg
           reviewers: cockroacher,marcusosterberg
           labels: ignore-for-release

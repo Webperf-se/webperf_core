@@ -10,8 +10,20 @@ It is run by [plugin-pagenotfound](https://github.com/Webperf-se/plugin-pagenotf
 - The body text is at least 150 characters
 - The `title`, `h1` or body text contains a phrase that a page not found page is expected to show, in the language of the page
 
-The body text is taken from `main`, or from `body` if the page has no `main`.
-Links, `nav`, `header`, `footer`, forms and buttons are left out.
+## Where the message must be
+
+The test reads the HTML your server sends with the 404 status, before any JavaScript runs.
+
+- **Send the message from the server.** The server already knows that the page does not exist when it sets the status code, so it can send the message in the same response. A message that only JavaScript renders gives an empty page to visitors whose scripts fail to load, and to search engines, link checkers and other tools. Error pages are shown when something has gone wrong, which is when scripts are most likely to fail. A response with scripts but no text gets `no-valid-text-found` with a note that the message is probably rendered by JavaScript.
+- **Put the message in the main content.** If the page has a `main` element, only `main` is read, also when it is empty. Without `main`, `body` is read.
+- **Use a heading for it.** A `h1` that says what happened, for example "Page not found", and a `title` that says the same.
+
+From the main content the test leaves out what is not the message:
+
+- `nav`, links, form fields and buttons.
+- The site header and site footer, which are `header` and `footer` elements outside `article`, `aside`, `main`, `nav` and `section`. A `header` inside the content, such as `<article><header><h1>`, is kept. This is the same rule that makes them the banner and contentinfo landmarks for screen readers.
+- Forms such as search and feedback. A form that holds the page's `h1`, as when the whole page is one form, is kept without its fields and buttons.
+- `script`, `style`, `noscript` and `template`.
 
 ## Languages
 

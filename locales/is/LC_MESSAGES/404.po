@@ -47,7 +47,7 @@ msgid "no-valid-h1-found (resolved)"
 msgstr "Rétt h1 fannst (leyst)"
 
 msgid "no-valid-text-found (unresolved)"
-msgstr "Enginn meginmálstexti fannst ({0})"
+msgstr "Enginn meginmálstexti í 404-svari þjónsins ({0}). Ef skilaboðin eru birt með JavaScript er síðan tóm fyrir gesti og verkfæri án JavaScript."
 
 msgid "no-valid-text-found (resolved)"
 msgstr "Meginmálstexti fannst (leyst)"

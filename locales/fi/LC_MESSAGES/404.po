@@ -47,7 +47,7 @@ msgid "no-valid-h1-found (resolved)"
 msgstr "Oikea h1 löytyi (ratkaistu)"
 
 msgid "no-valid-text-found (unresolved)"
-msgstr "Leipätekstiä ei löytynyt ({0})"
+msgstr "Palvelimen 404-vastauksessa ei ole leipätekstiä ({0}). Jos viesti näytetään JavaScriptillä, sivu on tyhjä kävijöille ja työkaluille ilman JavaScriptiä."
 
 msgid "no-valid-text-found (resolved)"
 msgstr "Leipäteksti löytyi (ratkaistu)"

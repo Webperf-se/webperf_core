@@ -47,7 +47,7 @@ msgid "no-valid-h1-found (resolved)"
 msgstr "Page not found, valid h1 header found (resolved)"
 
 msgid "no-valid-text-found (unresolved)"
-msgstr "Page not found, no body text found ({0})"
+msgstr "No body text in the server's 404 response ({0}). If the message is rendered by JavaScript, the page is empty for visitors and tools without JavaScript."
 
 msgid "no-valid-text-found (resolved)"
 msgstr "Page not found, body text found (resolved)"

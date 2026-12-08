@@ -4,7 +4,7 @@ These are the tests available in Webperf Core. In most cases, you select a test 
 
 ## List of Tests
 
-* 2 - [Validate 404 page (by default checks for Swedish text, though)](page-not-found.md)
+* 2 - [Validate 404 page (checks text in the language of the page)](page-not-found.md)
 * 9 - [Standard files](standard.md)
 * 15 - [Website performance (SiteSpeed)](sitespeed.md)
 * 18 - [Accessibility (Pa11y)](pa11y.md)

@@ -47,7 +47,7 @@ msgid "no-valid-h1-found (resolved)"
 msgstr "Korrekt h1 funnet (løst)"
 
 msgid "no-valid-text-found (unresolved)"
-msgstr "Ingen brødtekst funnet ({0})"
+msgstr "Ingen brødtekst i serverens 404-svar ({0}). Hvis meldingen vises med JavaScript, er siden tom for besøkende og verktøy uten JavaScript."
 
 msgid "no-valid-text-found (resolved)"
 msgstr "Brødtekst funnet (løst)"

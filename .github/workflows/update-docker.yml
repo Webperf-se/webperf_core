@@ -43,6 +43,6 @@ jobs:
           
           Following files may be touched:
             - Dockerfile
-        assignees: 7h3Rabbit
+        assignees: marcusosterberg
         add-paths: |
           Dockerfile

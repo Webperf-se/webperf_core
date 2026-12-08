@@ -67,7 +67,7 @@ jobs:
           
           Following files may be touched:
             - defaults/settings.json
-        assignees: cockroacher,marcusosterberg
+        assignees: marcusosterberg
         reviewers: marcusosterberg
         add-paths: |
           defaults/settings.json
@@ -97,7 +97,7 @@ jobs:
             - defaults/software-sources.json
             - defaults/software-full.json
             - defaults/software-rules.json
-        assignees: cockroacher,marcusosterberg
+        assignees: marcusosterberg
         reviewers: marcusosterberg
         add-paths: |
           defaults/software-sources.json
@@ -116,7 +116,7 @@ jobs:
           
           Following files may be touched:
             - CREDITS.md
-        assignees: cockroacher,marcusosterberg,marcusosterberg
+        assignees: marcusosterberg
         reviewers: marcusosterberg
         add-paths: |
           CREDITS.md

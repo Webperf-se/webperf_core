@@ -39,7 +39,7 @@ Webperf Core consists of many different tests. [Read general information about o
 
 * [Accessibility (Pa11y)](./docs/tests/pa11y.md)
 * [Website performance (SiteSpeed)](./docs/tests/sitespeed.md)
-* [Validate 404 page (by default checks for Swedish text, though)](./docs/tests/page-not-found.md)
+* [Validate 404 page (checks text in the language of the page)](./docs/tests/page-not-found.md)
 * [Security, data-protecting & Integrity (Webbkoll)](./docs/tests/webbkoll.md)
 * [Energy Efficiency](./docs/tests/energy-efficiency.md)
 * [Standard files](./docs/tests/standard.md)

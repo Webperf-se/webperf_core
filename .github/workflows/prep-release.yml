@@ -62,7 +62,7 @@ jobs:
 
             ${{ env.CHANGE_LOG }}
           assignees: cockroacher,marcusosterberg
-          reviewers: cockroacher,marcusosterberg
+          reviewers: marcusosterberg
           labels: ignore-for-release
           add-paths: |
             package.json

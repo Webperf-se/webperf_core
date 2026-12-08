@@ -71,7 +71,7 @@ msgid "no-unsupported-locale-use (resolved)"
 msgstr "Sidens sprog understøttes af testen (løst)"
 
 msgid "no-valid-not-found-text-in-body (unresolved)"
-msgstr "Ingen tekst om at siden ikke findes ({0})"
+msgstr "Ingen tekst på sidens sprog om at siden ikke findes ({0})"
 
 msgid "no-valid-not-found-text-in-body (resolved)"
 msgstr "Tekst om at siden ikke findes blev fundet (løst)"

@@ -71,7 +71,7 @@ msgid "no-unsupported-locale-use (resolved)"
 msgstr "Prófið styður tungumál síðunnar (leyst)"
 
 msgid "no-valid-not-found-text-in-body (unresolved)"
-msgstr "Enginn texti um að síðan finnist ekki ({0})"
+msgstr "Enginn texti á tungumáli síðunnar um að síðan finnist ekki ({0})"
 
 msgid "no-valid-not-found-text-in-body (resolved)"
 msgstr "Texti um að síðan finnist ekki fannst (leyst)"

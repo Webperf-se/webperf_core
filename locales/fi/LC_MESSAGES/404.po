@@ -71,7 +71,7 @@ msgid "no-unsupported-locale-use (resolved)"
 msgstr "Testi tukee sivun kieltä (ratkaistu)"
 
 msgid "no-valid-not-found-text-in-body (unresolved)"
-msgstr "Sivu ei kerro, ettei sitä löydy ({0})"
+msgstr "Sivu ei kerro omalla kielellään, ettei sitä löydy ({0})"
 
 msgid "no-valid-not-found-text-in-body (resolved)"
 msgstr "Sivu kertoo, ettei sitä löydy (ratkaistu)"

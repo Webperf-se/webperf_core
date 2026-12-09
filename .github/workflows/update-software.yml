@@ -67,8 +67,8 @@ jobs:
           
           Following files may be touched:
             - defaults/settings.json
-        assignees: cockroacher,marcusosterberg
-        reviewers: cockroacher,marcusosterberg
+        assignees: marcusosterberg
+        reviewers: marcusosterberg
         add-paths: |
           defaults/settings.json
     - name: Checkout advisory-database repo
@@ -97,8 +97,8 @@ jobs:
             - defaults/software-sources.json
             - defaults/software-full.json
             - defaults/software-rules.json
-        assignees: cockroacher,marcusosterberg
-        reviewers: cockroacher,marcusosterberg
+        assignees: marcusosterberg
+        reviewers: marcusosterberg
         add-paths: |
           defaults/software-sources.json
           defaults/software-full.json
@@ -116,7 +116,7 @@ jobs:
           
           Following files may be touched:
             - CREDITS.md
-        assignees: cockroacher,marcusosterberg,marcusosterberg
-        reviewers: cockroacher,marcusosterberg
+        assignees: marcusosterberg
+        reviewers: marcusosterberg
         add-paths: |
           CREDITS.md

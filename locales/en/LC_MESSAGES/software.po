@@ -24,6 +24,9 @@ msgstr "- No or unknown CMS used on main domain"
 msgid "TEXT_USED_CMS"
 msgstr "- CMS used: {0}"
 
+msgid "TEXT_USED_CMS_EXTERNAL"
+msgstr "- CMS used on other domains: {0}"
+
 msgid "TEXT_USED_WEBSERVER"
 msgstr "- Web server used: {0}"
 

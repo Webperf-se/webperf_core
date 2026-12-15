@@ -11,6 +11,7 @@ Contributors:
 - [krompaco](https://github.com/krompaco)
 - [aze2099](https://github.com/aze2099)
 - [linulas](https://github.com/linulas)
+- [oskarakerlund-consid](https://github.com/oskarakerlund-consid)
 - [perlan](https://github.com/perlan)
 - [puggan](https://github.com/puggan)
 - [peterk](https://github.com/peterk)

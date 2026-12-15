@@ -155,6 +155,12 @@ python tests/zonemaster_dns.py --from-dir raw/ --warning-penalty 0.75 --error-pe
 
 Read more on the [general page for github actions](../getting-started-github-actions.md).
 
+The test can't run inside the webperf-core image (see Prerequirements), so the workflow
+"Manual - Run test against url" runs test 32 from the checked out code directly on the
+runner, where Docker is available, with `tests.dns.timeout=600`. Any other selected tests
+still run in the image. The result for test 32 is printed in its own step,
+"Test 32 for <url>".
+
 ### Setup Locally
 
 * Follow the [general local setup steps for this repository](../getting-started-local.md).

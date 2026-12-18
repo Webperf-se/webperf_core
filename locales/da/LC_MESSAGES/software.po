@@ -24,6 +24,9 @@ msgstr "- Inget eller okänt CMS används på huvuddomæneen"
 msgid "TEXT_USED_CMS"
 msgstr "- Indholdsstyringssystem: {0}"
 
+msgid "TEXT_USED_CMS_EXTERNAL"
+msgstr "- Indholdsstyringssystem fra andre domæner: {0}"
+
 msgid "TEXT_USED_WEBSERVER"
 msgstr "- Webserver: {0}"
 

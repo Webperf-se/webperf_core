@@ -772,7 +772,7 @@
             "use": true,
             "type": "html",
             "description": "EpiServer CMS",
-            "match": "(?P<debug>\\/link\\/[a-z0-9]{32}\\.aspx)",
+            "match": "(?P<debug>(?:(?:https?(?::|%3A))?(?:\\/\\/|%2F%2F)(?P<host>[a-z0-9\\.\\-]+))?\\/link\\/[a-z0-9]{32}\\.aspx)",
             "results": [
                 {
                     "category": "tech",
@@ -795,7 +795,7 @@
             "use": true,
             "type": "html",
             "description": "EpiServer CMS",
-            "match": "(?P<debug>\\/link\\/[a-z0-9]{32})",
+            "match": "(?P<debug>(?:(?:https?(?::|%3A))?(?:\\/\\/|%2F%2F)(?P<host>[a-z0-9\\.\\-]+))?\\/link\\/[a-z0-9]{32})",
             "results": [
                 {
                     "category": "tech",
@@ -1312,7 +1312,7 @@
             "use": true,
             "type": "html",
             "description": "EpiServer CMS",
-            "match": "(?P<debug>(\\/|%2F)contentassets(\\/|%2F)|(\\/|%2F)siteassets(\\/|%2F)|(\\/|%2F)globalassets(\\/|%2F))",
+            "match": "(?P<debug>(?:(?:https?(?::|%3A))?(?:\\/\\/|%2F%2F)(?P<host>[a-z0-9\\.\\-]+))?(\\/|%2F)(contentassets|siteassets|globalassets)(\\/|%2F))",
             "results": [
                 {
                     "category": "tech",

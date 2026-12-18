@@ -24,6 +24,9 @@ msgstr "GOV-IGNORE"
 msgid "TEXT_USED_CMS"
 msgstr "GOV-IGNORE"
 
+msgid "TEXT_USED_CMS_EXTERNAL"
+msgstr "GOV-IGNORE"
+
 msgid "TEXT_USED_WEBSERVER"
 msgstr "GOV-IGNORE"
 

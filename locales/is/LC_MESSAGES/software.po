@@ -24,6 +24,9 @@ msgstr "- Ekkert eða óþekkt CMS notað á aðalléninu"
 msgid "TEXT_USED_CMS"
 msgstr "- Efnisstjórnunarkerfi: {0}"
 
+msgid "TEXT_USED_CMS_EXTERNAL"
+msgstr "- Efnisstjórnunarkerfi frá öðrum lénum: {0}"
+
 msgid "TEXT_USED_WEBSERVER"
 msgstr "- Vefþjónn: {0}"
 

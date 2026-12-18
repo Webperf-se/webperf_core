@@ -24,6 +24,9 @@ msgstr "- Ei tunnistettua sisällönhallintajärjestelmää päädomainilla"
 msgid "TEXT_USED_CMS"
 msgstr "- Sisällönhallintajärjestelmä: {0}"
 
+msgid "TEXT_USED_CMS_EXTERNAL"
+msgstr "- Sisällönhallintajärjestelmä muilla verkkotunnuksilla: {0}"
+
 msgid "TEXT_USED_WEBSERVER"
 msgstr "- Verkkopalvelin: {0}"
 

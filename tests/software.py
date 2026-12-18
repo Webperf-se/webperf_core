@@ -120,7 +120,8 @@ def get_rating_from_sitespeed(url, local_translation, global_translation):
 
     data = enrich_data(data, origin_domain, result_folder_name, rules)
 
-    result = convert_item_to_domain_data(data)
+    own_domains = get_own_domains(origin_domain, data)
+    result = convert_item_to_domain_data(data, own_domains)
 
     texts = ''
     texts = sum_overall_software_used(local_translation, result)
@@ -503,7 +504,7 @@ def rate_software_cve(issue_type, result, local_translation, global_translation)
 def sum_overall_software_used(local_translation, result):
     texts = []
 
-    categories = ['cms', 'webserver', 'os',
+    categories = ['cms', 'cms_external', 'webserver', 'os',
                   'analytics', 'tech', 'license', 'meta',
                   'js', 'css',
                   'lang', 'img', 'img.software', 'img.os', 'img.device', 'video',
@@ -521,7 +522,56 @@ def sum_overall_software_used(local_translation, result):
     return texts
 
 
-def convert_item_to_domain_data(data):
+def normalize_hostname(hostname):
+    """
+    Returns the hostname in lower case IDNA (punycode) form, as browsers
+    record it in the HAR, without a leading 'www.'.
+    """
+    if hostname is None:
+        return None
+    hostname = hostname.lower().strip('.')
+    try:
+        hostname = hostname.encode('idna').decode('ascii')
+    except UnicodeError:
+        pass
+    if hostname.startswith('www.'):
+        hostname = hostname[4:]
+    return hostname
+
+
+def get_own_domains(origin_domain, data):
+    """
+    Returns the domains that belong to the tested website: the domain of
+    the tested url and the domain of the page we end up on after redirects.
+    """
+    own_domains = set()
+    own_domains.add(normalize_hostname(origin_domain))
+
+    for item in data:
+        status = item.get('status')
+        if isinstance(status, int) and 300 <= status < 400:
+            continue
+        own_domains.add(normalize_hostname(urlparse(item['url']).hostname))
+        break
+
+    own_domains.discard(None)
+    return own_domains
+
+
+def is_own_domain(hostname, own_domains):
+    """
+    Returns True if hostname is one of own_domains or a subdomain of one.
+    """
+    hostname = normalize_hostname(hostname)
+    if hostname is None:
+        return False
+    for own_domain in own_domains:
+        if hostname == own_domain or hostname.endswith(f'.{own_domain}'):
+            return True
+    return False
+
+
+def convert_item_to_domain_data(data, own_domains=None):
     result = {
         'issues': {}
     }
@@ -532,6 +582,11 @@ def convert_item_to_domain_data(data):
                 append_item_issues_to_result(item['url'], match, result)
 
             category = match['category']
+            # CMS found on other domains (iframes, embedded files and so on)
+            # is not the CMS of the tested website, keep it apart.
+            if category == 'cms' and own_domains is not None and\
+                    not is_own_domain(match['domain'], own_domains):
+                category = 'cms_external'
             name = match['name']
             if name == '?':
                 continue
@@ -1207,6 +1262,7 @@ def identify_software(filename, origin_domain, rules):
 
             item = {
                 'url': req_url,
+                'status': res.get('status'),
                 'matches': []
             }
 
@@ -1369,6 +1425,12 @@ def lookup_response_content(item, response_mimetype, response_content, rules):
             if '?P<repo>' in rule['match'] and match_github_repo is None:
                 continue
 
+            # A rule can capture the host of an absolute url, for example a
+            # link to files on another website, use it as domain for the match.
+            match_domain = None
+            if groups.get('host'):
+                match_domain = groups['host'].lower()
+
             if 'licensetxt' in groups and 'licensefile' in groups:
                 source_segment = groups['licensefile']
                 license_txt = groups['licensetxt']
@@ -1398,7 +1460,8 @@ def lookup_response_content(item, response_mimetype, response_content, rules):
 
                 if precision > 0.0:
                     info = get_default_info(
-                        req_url, 'content', precision, category, name, version)
+                        req_url, 'content', precision, category, name, version,
+                        match_domain)
                     if match_github_owner is not None:
                         info['github-owner'] = match_github_owner
                     if match_github_repo is not None:

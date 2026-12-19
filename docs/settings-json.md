@@ -221,6 +221,18 @@ and up are kbit/s and rtt is ms, for example `custom:9000/9000/85`.
 The connectivity profile for the desktop run, in the same format as
 `tests.sitespeed.connectivity.mobile`. `native` means no shaping.
 
+### tests.sitespeed.proxy `(Default = "")`
+
+An HTTP proxy that Chrome in the Sitespeed test (test 15) sends all its traffic
+through, for example `http://host.docker.internal:3128`. Empty means no proxy.
+It is passed to Chrome as `--proxy-server`.
+
+Use it when the machine's default route goes through a VPN that should not be
+part of the measurement, with a local proxy that sends the traffic out another
+way. Chrome does not fall back to a direct connection when the proxy is down, so
+the test then fails instead of measuring through the VPN. A proxy adds a little
+latency of its own, and Chrome does not use HTTP/3 through it.
+
 ### tests.sitespeed.iterations `(Default = 2)`
 
 This variable tells sitespeed based test(s) how many iterations it should do against the url to get the best measurement.

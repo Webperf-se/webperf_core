@@ -50,6 +50,24 @@ CONNECTIVITY_PROFILES = {
 CHROME_NETWORK_SHAPED = 'WEBPERF NETWORK SHAPED:'
 
 
+def get_proxy_args():
+    """
+    Arguments that send Chrome's traffic through tests.sitespeed.proxy.
+
+    Used on machines whose default route goes through a VPN that should not
+    be part of the measurement. Chrome does not fall back to a direct
+    connection when the proxy is down, so a missing proxy fails the test
+    instead of measuring through the VPN.
+    """
+    proxy = get_config('tests.sitespeed.proxy')
+    if not isinstance(proxy, str) or proxy.strip() == '':
+        return ''
+    proxy = proxy.strip()
+    if re.search(r'\s', proxy):
+        raise ValueError(f'tests.sitespeed.proxy must not contain spaces: {proxy!r}')
+    return f'--browsertime.chrome.args proxy-server={proxy} '
+
+
 def get_connectivity_engine():
     """Returns tests.sitespeed.connectivity.engine in lower case, '' when unset."""
     engine = get_config('tests.sitespeed.connectivity.engine')
@@ -373,6 +391,7 @@ def validate_on_mobile_using_validator(url, validator_config):
         '--speedIndex true '
         '--browsertime.videoParams.createFilmstrip false '
         '--browsertime.chrome.args ignore-certificate-errors '
+        f'{get_proxy_args()}'
         f"-n {get_config('tests.sitespeed.iterations')} "
         '--preScript chrome-custom.cjs '
         f'{url}'
@@ -448,6 +467,7 @@ def validate_on_desktop_using_validator(url, validator_config):
         '--speedIndex true '
         '--browsertime.videoParams.createFilmstrip false '
         '--browsertime.chrome.args ignore-certificate-errors '
+        f'{get_proxy_args()}'
         f"-n {get_config('tests.sitespeed.iterations')} "
         '--preScript chrome-custom.cjs '
         f'{url}'
@@ -482,6 +502,7 @@ def validate_on_desktop(url):
         '--speedIndex true '
         '--browsertime.videoParams.createFilmstrip false '
         '--browsertime.chrome.args ignore-certificate-errors '
+        f'{get_proxy_args()}'
         f"-n {get_config('tests.sitespeed.iterations')} "
         '--preScript chrome-custom.cjs '
         f'{url}'
@@ -514,6 +535,7 @@ def validate_on_mobile(url):
         '--speedIndex true '
         '--browsertime.videoParams.createFilmstrip false '
         '--browsertime.chrome.args ignore-certificate-errors '
+        f'{get_proxy_args()}'
         f"-n {get_config('tests.sitespeed.iterations')} "
         '--preScript chrome-custom.cjs '
         f'{url}'

@@ -52,7 +52,8 @@
                 "engine": "",
                 "mobile": "lte",
                 "desktop": "native"
-            }
+            },
+            "proxy": ""
         },
         "software": {
             "advisory": {

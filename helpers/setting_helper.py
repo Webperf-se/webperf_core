@@ -98,6 +98,9 @@ config_mapping = {
         "sitespeedconnectivitydesktop",
         "tests.sitespeed.connectivity.desktop"): "string|tests.sitespeed.connectivity.desktop",
     (
+        "sitespeedproxy",
+        "tests.sitespeed.proxy"): "string|tests.sitespeed.proxy",
+    (
         "sitespeedcustomcache",
         "general.cache.folder",
         "tests.sitespeed.cache.folder"): "string|general.cache.folder",

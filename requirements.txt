@@ -1,7 +1,7 @@
 beautifulsoup4==4.15.0
 requests==2.34.2
 lxml==6.2.1
-urllib3==2.8.0
+urllib3==2.8.1
 dnspython==2.9.2
 certifi==2026.11.20
 selenium==4.55.0

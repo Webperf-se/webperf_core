@@ -1,4 +1,4 @@
-FROM sitespeedio/sitespeed.io:44.0.0
+FROM sitespeedio/sitespeed.io:44.7.0
 
 USER root
 

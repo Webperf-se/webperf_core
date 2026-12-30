@@ -2,13 +2,24 @@
 Welcome to our open-source project! We appreciate your interest in contributing. Before you get started, please take a moment to read through these guidelines to ensure a smooth and productive collaboration.
 
 ## Table of Contents
-- [Getting Started](#getting-started)
-- [Translations](#translations)
-- [Submitting Issues](#submitting-issues)
-- [Creating Pull Requests](#creating-pull-requests)
-- [Code of Conduct](#code-of-conduct)
-- [License](#license)
-- [Contact](#contact)
+- [Contributing Guidelines](#contributing-guidelines)
+  - [Table of Contents](#table-of-contents)
+  - [Getting Started](#getting-started)
+  - [Translations](#translations)
+    - [Want to add another language?](#want-to-add-another-language)
+      - [Change existing translation](#change-existing-translation)
+      - [How to support new language](#how-to-support-new-language)
+    - [Review](#review)
+    - [References](#references)
+  - [Submitting Issues](#submitting-issues)
+    - [Bug Reports:](#bug-reports)
+    - [Feature Requests:](#feature-requests)
+    - [Questions and Discussions:](#questions-and-discussions)
+  - [Creating Pull Requests](#creating-pull-requests)
+  - [Code of Conduct](#code-of-conduct)
+  - [License](#license)
+  - [Contact](#contact)
+  - [Funding](#funding)
 
 
 
@@ -31,14 +42,20 @@ For quick and easy changes we recommend doing it directly in your favorite brows
 #### How to support new language
 You could either follow the more technical suggestions below, or you perhaps would like an application such as [Poedit](https://poedit.net) (available on Macos, Linux and Windows).
 
-To create a new language source file: copy the english (en) one.
-if this is the first test translated to the new language, copy all folders and files in the english (en) folder.
+To create a new language, copy the whole English folder, not only `webperf-core.po`:
 
-Copy the file to your locale, for Swedish it would be:  
-```locales/sv/LC_MESSAGES/webperf-core.po```
+```locales/en/LC_MESSAGES/```  →  ```locales/<lang>/LC_MESSAGES/```
 
-After you have translated everything you should check it in, GitHub will take your change and generate .mo files when needed.
-You now have support for a new language, please send it to the official repository using a pull request :)
+For example, a Norwegian translation would go in `locales/no/LC_MESSAGES/`. Translate every `.po` file in the folder, not just the main one.
+
+### Review
+A new language is accepted only when a native speaker has reviewed its strings. Name the reviewer in the pull request description. Automated checks (catalog completeness, placeholders, sample output) are welcome but do not replace this review. Changes to existing strings must be reviewed the same way.
+
+A language without a reviewer can be shared as an unofficial locale outside the main repository.
+
+Mark any AI-assisted translation in the pull request description.
+
+When you are done, open a pull request. The compiled `.mo` files are committed to the repository next to the `.po` files, but you do not have to create them yourself: a GitHub Actions workflow generates missing or outdated `.mo` files on push and commits them. To generate them locally, for example to test your translation, run `python default.py --update-translations` and include the `.mo` files in your pull request.
 
 ### References
 

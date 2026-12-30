@@ -55,7 +55,7 @@ A language without a reviewer can be shared as an unofficial locale outside the 
 
 Mark any AI-assisted translation in the pull request description.
 
-When you are done, open a pull request. Please include the `.mo` files only if the maintainers confirm that they are committed; check `locales/` in the repository before you submit.
+When you are done, open a pull request. The compiled `.mo` files are committed to the repository next to the `.po` files, but you do not have to create them yourself: a GitHub Actions workflow generates missing or outdated `.mo` files on push and commits them. To generate them locally, for example to test your translation, run `python default.py --update-translations` and include the `.mo` files in your pull request.
 
 ### References
 
